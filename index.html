@@ -4,9 +4,10 @@
 
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0,
-          maximum-scale=1.0, user-scalable=no">
+                   maximum-scale=1.0, user-scalable=no">
 
     <title>SELECT STM</title>
 
@@ -15,7 +16,8 @@
             box-sizing: border-box;
         }
 
-        html, body {
+        html,
+        body {
             margin: 0;
             padding: 0;
             width: 100%;
@@ -35,12 +37,15 @@
             position: fixed;
             inset: 0;
             z-index: 9999;
+
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
+
             background: #111;
             text-align: center;
+
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
@@ -60,12 +65,16 @@
 
         #start-button {
             padding: 16px 30px;
+
             border: 2px solid #fff;
             border-radius: 10px;
+
             background: #222;
             color: #fff;
+
             font-size: 18px;
             font-weight: bold;
+
             cursor: pointer;
         }
 
@@ -76,40 +85,63 @@
         .hidden {
             display: none !important;
         }
-
-        /* AUMENTO DA TELA NO COMPUTADOR */
-        @media (min-width: 769px) {
-            #game canvas {
-                max-width: 100vw !important;
-                max-height: 100vh !important;
-            }
-        }
     </style>
 </head>
 
 <body>
 
+    <!-- Tela que exige uma interação do usuário -->
     <div id="start-screen">
+
         <h1>🎮 SELECT STM</h1>
-        <p>Toque para iniciar o jogo</p>
+
+        <p>
+            Toque para iniciar o jogo
+        </p>
+
         <div id="start-button">
             ▶ TOCAR PARA JOGAR
         </div>
+
     </div>
 
+    <!-- Área onde o EmulatorJS será carregado -->
     <div id="game"></div>
 
     <script>
+
+        /*
+         * CONFIGURAÇÃO DO EMULATORJS
+         */
+
         EJS_player = "#game";
+
+        // Nintendo 64
         EJS_core = "n64";
+
+        // ROM
         EJS_gameUrl = "roms/LegendofZelda-The-OcarinaofTime.z64";
+
+        // Nome do jogo
         EJS_gameName = "ZELDA";
+
+        // CDN oficial do EmulatorJS
         EJS_pathtodata =
             "https://cdn.emulatorjs.org/stable/data/";
 
+        /*
+         * IMPORTANTE:
+         * Não iniciar automaticamente.
+         * O usuário primeiro toca no botão.
+         */
         EJS_startOnLoaded = false;
+
+        // Interface para dispositivos móveis
         EJS_browserMode = "mobile";
+
+        // Controles Nintendo 64
         EJS_controlScheme = "n64";
+
     </script>
 
     <!-- LIBERACAO DE AUDIO PARA IOS -->
@@ -151,24 +183,55 @@
     <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 
     <script>
+
+        /*
+         * Quando o usuário tocar,
+         * escondemos a tela inicial e iniciamos o jogo.
+         */
+
         const startScreen =
             document.getElementById("start-screen");
 
+        const startButton =
+            document.getElementById("start-button");
+
         function startGame() {
+
             startScreen.classList.add("hidden");
+
+            /*
+             * O loader do EmulatorJS já foi carregado.
+             * A interação do usuário permite que o navegador
+             * libere a inicialização.
+             */
 
             if (typeof EJS_start === "function") {
                 EJS_start();
             }
+
         }
 
-        startScreen.addEventListener("click", startGame);
+        startScreen.addEventListener(
+            "click",
+            startGame
+        );
 
-        startScreen.addEventListener("touchend", function (event) {
-            event.preventDefault();
-            startGame();
-        }, { passive: false });
+        startScreen.addEventListener(
+            "touchend",
+            function (event) {
+
+                event.preventDefault();
+
+                startGame();
+
+            },
+            {
+                passive: false
+            }
+        );
+
     </script>
 
 </body>
+
 </html>
