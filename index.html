@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -104,10 +105,8 @@
 
     </div>
 
-
     <!-- Área onde o EmulatorJS será carregado -->
     <div id="game"></div>
-
 
     <script>
 
@@ -117,7 +116,7 @@
 
         EJS_player = "#game";
 
-        // Super Nintendo
+        // Nintendo 64
         EJS_core = "n64";
 
         // ROM
@@ -140,49 +139,48 @@
         // Interface para dispositivos móveis
         EJS_browserMode = "mobile";
 
-        // Controles SNES
+        // Controles Nintendo 64
         EJS_controlScheme = "n64";
 
-</script>
+    </script>
 
-<!-- LIBERACAO DE AUDIO PARA IOS -->
-<script>
-(function () {
-    const OriginalAudioContext =
-        window.AudioContext || window.webkitAudioContext;
+    <!-- LIBERACAO DE AUDIO PARA IOS -->
+    <script>
+    (function () {
+        const OriginalAudioContext =
+            window.AudioContext || window.webkitAudioContext;
 
-    if (!OriginalAudioContext) return;
+        if (!OriginalAudioContext) return;
 
-    const contexts = new Set();
+        const contexts = new Set();
 
-    const WrappedAudioContext = new Proxy(OriginalAudioContext, {
-        construct(target, args, newTarget) {
-            const context = Reflect.construct(target, args, newTarget);
-            contexts.add(context);
-            context.resume().catch(function () {});
-            return context;
-        }
-    });
-
-    window.AudioContext = WrappedAudioContext;
-    window.webkitAudioContext = WrappedAudioContext;
-
-    function liberarAudio() {
-        contexts.forEach(function (context) {
-            if (context.state !== "running") {
+        const WrappedAudioContext = new Proxy(OriginalAudioContext, {
+            construct(target, args, newTarget) {
+                const context = Reflect.construct(target, args, newTarget);
+                contexts.add(context);
                 context.resume().catch(function () {});
+                return context;
             }
         });
-    }
 
-    document.addEventListener("touchend", liberarAudio, true);
-    document.addEventListener("click", liberarAudio, true);
-    document.addEventListener("pointerup", liberarAudio, true);
-})();
-</script>
+        window.AudioContext = WrappedAudioContext;
+        window.webkitAudioContext = WrappedAudioContext;
 
-<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+        function liberarAudio() {
+            contexts.forEach(function (context) {
+                if (context.state !== "running") {
+                    context.resume().catch(function () {});
+                }
+            });
+        }
 
+        document.addEventListener("touchend", liberarAudio, true);
+        document.addEventListener("click", liberarAudio, true);
+        document.addEventListener("pointerup", liberarAudio, true);
+    })();
+    </script>
+
+    <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 
     <script>
 
@@ -196,7 +194,6 @@
 
         const startButton =
             document.getElementById("start-button");
-
 
         function startGame() {
 
@@ -214,12 +211,10 @@
 
         }
 
-
         startScreen.addEventListener(
             "click",
             startGame
         );
-
 
         startScreen.addEventListener(
             "touchend",
