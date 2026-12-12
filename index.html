@@ -149,7 +149,10 @@
         EJS_startOnLoaded = false;
 
         // Interface para dispositivos móveis
-        EJS_browserMode = "mobile";
+       EJS_browserMode =
+    window.matchMedia("(min-width: 769px)").matches
+        ? "desktop"
+        : "mobile";
 
         // Controles SNES
         EJS_controlScheme = "n64";
