@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0,
+                   maximum-scale=1.0, user-scalable=no">
+
+    <title>SELECT STM</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            color: #fff;
+            font-family: Arial, Helvetica, sans-serif;
+            overflow: hidden;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+        }
+
+        #start-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            background: #111;
+            text-align: center;
+
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #start-screen h1 {
+            margin: 0 0 12px;
+            font-size: 28px;
+            letter-spacing: 2px;
+        }
+
+        #start-screen p {
+            margin: 0 0 25px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        #start-button {
+            padding: 16px 30px;
+
+            border: 2px solid #fff;
+            border-radius: 10px;
+
+            background: #222;
+            color: #fff;
+
+            font-size: 18px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        #start-button:active {
+            transform: scale(0.96);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Tela que exige uma interação do usuário -->
+    <div id="start-screen">
+
+        <h1>🎮 SELECT STM</h1>
+
+        <p>
+            Toque para iniciar o jogo
+        </p>
+
+        <div id="start-button">
+            ▶ TOCAR PARA JOGAR
+        </div>
+
+    </div>
+
+
+    <!-- Área onde o EmulatorJS será carregado -->
+    <div id="game"></div>
+
+
+    <script>
+
+        /*
+         * CONFIGURAÇÃO DO EMULATORJS
+         */
+
+        EJS_player = "#game";
+
+        // Super Nintendo
+        EJS_core = "n64";
+
+        // ROM
+        EJS_gameUrl = "roms/LegendofZelda-The-OcarinaofTime.z64";
+
+        // Nome do jogo
+        EJS_gameName = "ZELDA";
+
+        // CDN oficial do EmulatorJS
+        EJS_pathtodata =
+            "https://cdn.emulatorjs.org/stable/data/";
+
+        /*
+         * IMPORTANTE:
+         * Não iniciar automaticamente.
+         * O usuário primeiro toca no botão.
+         */
+        EJS_startOnLoaded = false;
+
+        // Interface para dispositivos móveis
+        EJS_browserMode = "mobile";
+
+        // Controles SNES
+        EJS_controlScheme = "n64";
+
+</script>
+
+<!-- LIBERACAO DE AUDIO PARA IOS -->
+<script>
+(function () {
+    const OriginalAudioContext =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!OriginalAudioContext) return;
+
+    const contexts = new Set();
+
+    const WrappedAudioContext = new Proxy(OriginalAudioContext, {
+        construct(target, args, newTarget) {
+            const context = Reflect.construct(target, args, newTarget);
+            contexts.add(context);
+            context.resume().catch(function () {});
+            return context;
+        }
+    });
+
+    window.AudioContext = WrappedAudioContext;
+    window.webkitAudioContext = WrappedAudioContext;
+
+    function liberarAudio() {
+        contexts.forEach(function (context) {
+            if (context.state !== "running") {
+                context.resume().catch(function () {});
+            }
+        });
+    }
+
+    document.addEventListener("touchend", liberarAudio, true);
+    document.addEventListener("click", liberarAudio, true);
+    document.addEventListener("pointerup", liberarAudio, true);
+})();
+</script>
+
+<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+
+
+    <script>
+
+        /*
+         * Quando o usuário tocar,
+         * escondemos a tela inicial e iniciamos o jogo.
+         */
+
+        const startScreen =
+            document.getElementById("start-screen");
+
+        const startButton =
+            document.getElementById("start-button");
+
+
+        function startGame() {
+
+            startScreen.classList.add("hidden");
+
+            /*
+             * O loader do EmulatorJS já foi carregado.
+             * A interação do usuário permite que o navegador
+             * libere a inicialização.
+             */
+
+            if (typeof EJS_start === "function") {
+                EJS_start();
+            }
+
+        }
+
+
+        startScreen.addEventListener(
+            "click",
+            startGame
+        );
+
+
+        startScreen.addEventListener(
+            "touchend",
+            function (event) {
+
+                event.preventDefault();
+
+                startGame();
+
+            },
+            {
+                passive: false
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
